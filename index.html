@@ -614,7 +614,7 @@ if(calDone[id])return;calDone[id]=true;const w=$('calbox').querySelector('.calwa
 const el=document.createElement('div');el.dataset.cal=id;el.id='cal-'+id;$('calbox').appendChild(el);
 Cal('init',id,{origin:'https://app.cal.com'});
 Cal.ns[id]('inline',{elementOrSelector:'#cal-'+id,calLink:'restauratufamilia/'+slug,config:{layout:'month_view'}});
-Cal.ns[id]('on',{action:'bookingSuccessful',callback:()=>{window.gtag&&gtag('event','generate_lead',{tipo_sesion:id})}});
+{let sent=0;const ok=()=>{if(sent)return;sent=1;window.gtag&&gtag('event','generate_lead',{tipo_sesion:id,pagina:location.pathname})};Cal.ns[id]('on',{action:'bookingSuccessful',callback:ok});Cal.ns[id]('on',{action:'bookingSuccessfulV2',callback:ok})}
 Cal.ns[id]('ui',{hideEventTypeDetails:true,layout:'month_view',cssVarsPerTheme:{light:{'cal-brand':'#1e3b34'},dark:{'cal-brand':'#e9875e'}}})}
 function draw(){
 $('types').innerHTML=types.map(t=>`<button type="button" class="chip" aria-pressed="${S.type===t.id}" data-type="${t.id}">${t.n}</button>`).join('');
