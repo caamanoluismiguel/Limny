@@ -226,6 +226,10 @@ input:focus,textarea:focus{border-color:var(--sage);box-shadow:0 0 0 4px color-m
 .days .chip b{font-family:Fraunces,serif;font-size:22px;font-weight:500}
 .sum{background:var(--card);border-radius:18px;padding:18px;margin-top:18px;border:1px solid var(--line)}
 .sum p{margin:0 0 4px}
+.book.cal{grid-template-columns:minmax(0,1fr)}
+.book.cal .sum{margin-top:16px}
+#calbox>div{width:100%}
+.calwait{padding:40px 0;text-align:center}
 .muted{color:var(--mute);font-size:14px}
 
 /* testimonials, faq */
@@ -496,24 +500,14 @@ footer{padding:52px 0 120px}
 </section>
 
 <section class="mist" id="agendar"><div class="wrap">
-<div class="head rv"><div><span class="kicker">Agenda en línea</span><h2>Elige tu espacio</h2></div><p class="muted">Elige el horario que prefieras y envía tu solicitud por WhatsApp. Limny te confirma.</p></div>
-<div class="book rv">
+<div class="head rv"><div><span class="kicker">Agenda en línea</span><h2>Elige tu espacio</h2></div><p class="muted">Elige el tipo de sesión, el día y la hora. Te llega la confirmación al correo y Limny te escribe por WhatsApp para acordar el pago.</p></div>
+<div class="book cal rv">
 <div>
-<div class="stepper"><span id="p1"></span><span id="p2"></span><span id="p3"></span></div>
-<div class="stl" id="stl">Paso 1 de 3 · Sesión y hora</div>
-<label>Tipo de sesión</label><div class="chips" id="types"></div>
-<label>Día</label><div class="days" id="days"></div>
-<label>Hora (Colombia)</label><div class="chips" id="times"></div>
-</div>
-<div class="side">
-<form id="bkform" novalidate>
-<label for="bk-name" style="margin-top:0">Tu nombre</label><input id="bk-name" autocomplete="name">
-<label for="bk-why">¿Qué te gustaría trabajar? (opcional)</label><textarea id="bk-why" rows="3"></textarea>
+<label style="margin-top:0">Tipo de sesión</label><div class="chips" id="types"></div>
 <div class="sum" id="sum"></div>
-<button class="btn" style="width:100%;margin-top:16px">Enviar solicitud por WhatsApp</button><p class="muted" style="font-size:13.5px;margin:10px 0 0">Se abre WhatsApp con tu mensaje listo. Esta página no guarda tus datos.</p>
-<div id="bkok" aria-live="polite"></div>
-</form>
 </div>
+<div class="side calside"><div id="calbox" aria-live="polite"><p class="muted calwait">Cargando horarios disponibles…</p></div>
+<p class="muted" style="font-size:13.5px;margin:14px 0 0">¿Prefieres escribir? <a href="https://wa.me/573133992582" target="_blank" rel="noopener">Agenda por WhatsApp</a> o <a id="calopen" href="https://cal.com/restauratufamilia" target="_blank" rel="noopener">abre la agenda en otra pestaña</a>.</p></div>
 </div>
 </div></section>
 
@@ -608,34 +602,26 @@ const pre=ymd(today)<=20270110;
 const tiers=[{id:'t1',n:pre?'Preventa, hasta el 10 de enero':'Preventa cerrada',p:80000,off:!pre},{id:'t2',n:'Entrada regular',p:95000},{id:'t3',n:'Pareja o dos amigos',p:160000}];
 $('tiers').innerHTML=tiers.map((t,i)=>`<label class="tier"><input type="radio" name="tier" id="${t.id}" value="${t.id}" ${t.off?'disabled':''} ${i===(pre?0:1)?'checked':''}><span>${t.n}</span><b>${cop(t.p)}</b></label>`).join('');
 
-const S={type:'ind',day:null,time:null,done:false};
-const days=[];{let d=new Date(today);d.setHours(0,0,0,0);while(days.length<10){d.setDate(d.getDate()+1);const w=d.getDay();if(w>0&&w<6)days.push(new Date(d))}}
-const wd=['dom','lun','mar','mié','jue','vie','sáb'],mo=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-const busy=()=>false;
-const hours=()=>{const t=types.find(x=>x.id===S.type);const a=[];for(let h=9;h<=17-Math.ceil(t.min/60);h++)a.push(h);return a};
-const hl=h=>(h>12?h-12:h)+':00 '+(h<12?'a. m.':'p. m.');
+const S={type:'ind'};
+const CAL={ori:'orientacion',ind:'individual',par:'pareja',pre:'prematrimonial',fam:'familia'};
+let calOn=false;const calDone={};
+function calLoad(){if(window.Cal)return;(function(C,A,L){let p=function(a,ar){a.q.push(ar)};let d=C.document;C.Cal=C.Cal||function(){let cal=C.Cal;let ar=arguments;if(!cal.loaded){cal.ns={};cal.q=cal.q||[];d.head.appendChild(d.createElement("script")).src=A;cal.loaded=true}if(ar[0]===L){const api=function(){p(api,arguments)};const namespace=ar[1];api.q=api.q||[];if(typeof namespace==="string"){cal.ns[namespace]=cal.ns[namespace]||api;p(cal.ns[namespace],ar);p(cal,["initNamespace",namespace])}else p(cal,ar);return}p(cal,ar)}})(window,"https://app.cal.com/embed/embed.js","init")}
+function showCal(){if(!calOn)return;calLoad();const id=S.type,slug=CAL[id];$('calopen').href='https://cal.com/restauratufamilia/'+slug;
+document.querySelectorAll('#calbox>[data-cal]').forEach(el=>el.hidden=el.dataset.cal!==id);
+if(calDone[id])return;calDone[id]=true;const w=$('calbox').querySelector('.calwait');if(w)w.remove();
+const el=document.createElement('div');el.dataset.cal=id;el.id='cal-'+id;$('calbox').appendChild(el);
+Cal('init',id,{origin:'https://app.cal.com'});
+Cal.ns[id]('inline',{elementOrSelector:'#cal-'+id,calLink:'restauratufamilia/'+slug,config:{layout:'month_view'}});
+Cal.ns[id]('ui',{hideEventTypeDetails:true,layout:'month_view',cssVarsPerTheme:{light:{'cal-brand':'#1e3b34'},dark:{'cal-brand':'#e9875e'}}})}
 function draw(){
 $('types').innerHTML=types.map(t=>`<button type="button" class="chip" aria-pressed="${S.type===t.id}" data-type="${t.id}">${t.n}</button>`).join('');
-$('days').innerHTML=days.map((d,i)=>`<button type="button" class="chip" aria-pressed="${S.day===i}" data-day="${i}"><span>${wd[d.getDay()]}</span><b>${d.getDate()}</b><span>${mo[d.getMonth()]}</span></button>`).join('');
-$('times').innerHTML=S.day===null?'<p class="muted">Elige un día para ver las horas.</p>':hours().filter(h=>!busy(S.day,h)).map(h=>`<button type="button" class="chip" aria-pressed="${S.time===h}" data-time="${h}">${hl(h)}</button>`).join('');
 const t=types.find(x=>x.id===S.type);
-$('sum').innerHTML=`<p class="muted">Resumen</p><p><b>${t.n}</b> · ${t.pk?'paquete de 5 sesiones':'cerca de '+t.min+' min'} · virtual</p><p>${S.day!==null?wd[days[S.day].getDay()]+' '+days[S.day].getDate()+' de '+mo[days[S.day].getMonth()]:'Día sin elegir'}${S.time?' · '+hl(S.time):''}</p><p class="price" style="font-size:26px;margin-top:8px">${t.free?'Gratis':t.ask?'Valor según el caso':cop(t.p)}</p>${t.ok?'<p class="muted">Si la sesión necesita extenderse, el tiempo extra no tiene costo.</p>':''}`;
-const st=S.done?3:(S.time?2:1);['p1','p2','p3'].forEach((p,i)=>$(p).classList.toggle('on',i<st));
-$('stl').textContent=['Paso 1 de 3 · Sesión y hora','Paso 2 de 3 · Tus datos','Paso 3 de 3 · Enviar por WhatsApp'][st-1];
-save()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-type],[data-day],[data-time],[data-t]');if(!b)return;
-if(b.dataset.t||b.dataset.type){S.type=b.dataset.t||b.dataset.type;S.time=null}
-if(b.dataset.day){S.day=+b.dataset.day;S.time=null}
-if(b.dataset.time){S.time=+b.dataset.time}
-S.done=false;$('bkok').innerHTML='';draw()});
+$('sum').innerHTML=`<p><b>${t.n}</b> · ${t.pk?'paquete de 5 sesiones':'cerca de '+t.min+' min'} · virtual o presencial</p><p class="price" style="font-size:26px;margin-top:8px">${t.free?'Gratis':t.ask?'Valor según el caso':cop(t.p)}</p>${t.ok?'<p class="muted">Si la sesión necesita extenderse, el tiempo extra no tiene costo.</p>':''}${t.pk?'<p class="muted">Agenda aquí la primera sesión. Las demás las acuerdas con Limny.</p>':''}`;
+showCal();save()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-type],[data-t]');if(!b)return;
+S.type=b.dataset.t||b.dataset.type;draw()});
+new IntersectionObserver((en,o)=>{if(en.some(x=>x.isIntersecting)){calOn=true;o.disconnect();showCal()}},{rootMargin:'600px 0px'}).observe($('agendar'));
 const WA='573133992582';const openWA=m=>{const u='https://wa.me/'+WA+'?text='+encodeURIComponent(m);const w=window.open(u,'_blank','noopener');if(!w)location.href=u};
-$('bkform').addEventListener('submit',e=>{e.preventDefault();
-const miss=[];if(S.day===null||!S.time)miss.push('día y hora');if(!$('bk-name').value.trim())miss.push('tu nombre');
-if(miss.length){$('bkok').innerHTML=`<div class="warn">Falta: ${esc(miss.join(', '))}.</div>`;return}
-S.done=true;draw();
-const tt=types.find(x=>x.id===S.type),d=days[S.day],why=$('bk-why').value.trim();
-openWA(`Hola Limny, soy ${$('bk-name').value.trim()}. Quisiera agendar: ${tt.n}${tt.free?' (gratis)':''}. Prefiero el ${wd[d.getDay()]} ${d.getDate()} de ${mo[d.getMonth()]} a las ${hl(S.time)}, hora de Colombia.${why?' Me gustaría trabajar: '+why:''}`);
-$('bkok').innerHTML='<div class="ok"><b>Listo.</b> Se abrió WhatsApp con tu solicitud. Envía el mensaje y Limny te confirma la hora.</div>'});
 $('evform').addEventListener('submit',e=>{e.preventDefault();
 const tier=document.querySelector('input[name=tier]:checked');
 if(!$('ev-name').value.trim()||!tier){$('evok').innerHTML='<div class="warn">Escribe tu nombre y elige la entrada.</div>';return}
@@ -690,10 +676,10 @@ const hd=$('top');const onS=()=>hd.classList.toggle('sc',scrollY>10);addEventLis
 const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(!rm&&matchMedia('(min-width:601px)').matches){const art=document.querySelector('.art');let tk=0;addEventListener('scroll',()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;const y=Math.min(scrollY,600);art.style.transform=`translateY(${y*.08}px)`})},{passive:true})}
 
-const ids=['ev-name','ev-mail','ev-wa','bk-name','bk-mail','bk-wa','bk-why'];
+const ids=['ev-name','ev-mail','ev-wa'].filter(i=>$(i));
 function save(){window.claude?.hot?.snapshot?.(()=>({S,f:Object.fromEntries(ids.map(i=>[i,$(i).value]))}))}
 document.addEventListener('input',save);
-function start(d){if(d&&d.S)Object.assign(S,d.S,{done:false});if(d&&d.f)ids.forEach(i=>{if(d.f[i]!=null)$(i).value=d.f[i]});if(S.day!==null&&S.day>=days.length){S.day=null;S.time=null}draw()}
+function start(d){if(d&&d.S)S.type=d.S.type;if(d&&d.f)ids.forEach(i=>{if(d.f[i]!=null)$(i).value=d.f[i]});if(!CAL[S.type])S.type='ind';draw()}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
