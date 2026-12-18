@@ -616,7 +616,7 @@ Cal.ns[id]('ui',{hideEventTypeDetails:true,layout:'month_view',cssVarsPerTheme:{
 function draw(){
 $('types').innerHTML=types.map(t=>`<button type="button" class="chip" aria-pressed="${S.type===t.id}" data-type="${t.id}">${t.n}</button>`).join('');
 const t=types.find(x=>x.id===S.type);
-$('sum').innerHTML=`<p><b>${t.n}</b> · ${t.pk?'paquete de 5 sesiones':'cerca de '+t.min+' min'} · virtual o presencial</p><p class="price" style="font-size:26px;margin-top:8px">${t.free?'Gratis':t.ask?'Valor según el caso':cop(t.p)}</p>${t.ok?'<p class="muted">Si la sesión necesita extenderse, el tiempo extra no tiene costo.</p>':''}${t.pk?'<p class="muted">Agenda aquí la primera sesión. Las demás las acuerdas con Limny.</p>':''}`;
+$('sum').innerHTML=`<p><b>${t.n}</b> · ${t.pk?'paquete de 5 sesiones':'cerca de '+t.min+' min'} · ${t.free?'por videollamada':'virtual o presencial'}</p><p class="price" style="font-size:26px;margin-top:8px">${t.free?'Gratis':t.ask?'Valor según el caso':cop(t.p)}</p>${t.ok?'<p class="muted">Si la sesión necesita extenderse, el tiempo extra no tiene costo.</p>':''}${t.pk?'<p class="muted">Agenda aquí la primera sesión. Las demás las acuerdas con Limny.</p>':''}`;
 showCal();save()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-type],[data-t]');if(!b)return;
 S.type=b.dataset.t||b.dataset.type;draw()});
