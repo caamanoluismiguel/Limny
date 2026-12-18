@@ -12,7 +12,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"ProfessionalService","name":"Limny Gacharná · Psicoterapia familiar con orientación cristiana","areaServed":["Bogotá","Chía","Cajicá","Colombia"],"telephone":"+57 313 399 2582","openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"09:00","closes":"17:00"},"founder":{"@type":"Person","name":"Limny Gacharná Ramírez","jobTitle":"Psicoterapeuta familiar con orientación cristiana","sameAs":["https://www.youtube.com/@limnygacharna","https://www.instagram.com/gacharnalimny/"]}},
-{"@type":"Event","name":"Corazón Nuevo: metas que sí duran","startDate":"2027-01-23T08:45:00-05:00","endDate":"2027-01-23T12:00:00-05:00","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","organizer":{"@type":"Person","name":"Limny Gacharná Ramírez"}}
+{"@type":"Event","name":"Corazón Nuevo: metas que sí duran","startDate":"2027-01-23T09:00:00-05:00","endDate":"2027-01-23T12:00:00-05:00","eventAttendanceMode":"https://schema.org/OnlineEventAttendanceMode","eventStatus":"https://schema.org/EventScheduled","location":{"@type":"VirtualLocation"},"offers":[{"@type":"Offer","name":"Preventa","price":"80000","priceCurrency":"COP"},{"@type":"Offer","name":"Entrada regular","price":"95000","priceCurrency":"COP"}],"organizer":{"@type":"Person","name":"Limny Gacharná Ramírez"}}
 ]}
 </script>
 <style>
@@ -456,11 +456,11 @@ footer{padding:52px 0 120px}
 </svg></div>
 <div class="wrap">
 <div class="rv">
-<span class="kicker">Taller presencial · sábado 23 de enero de 2027</span>
+<span class="kicker">Taller en línea · sábado 23 de enero de 2027</span>
 <h2>Corazón Nuevo: metas que <em>sí duran</em></h2>
 <p style="font-size:19px;color:#dbe8df">Este año no empieces por la lista de propósitos. Empieza por el corazón.</p>
-<p style="color:#c7dacd">Una mañana para cerrar el año que pasó, soltar lo que pesa y escribir metas que nazcan de quién eres, no de la presión. Incluye refrigerio, cuaderno de trabajo y certificado.</p>
-<div class="chips2"><span>8:45 a. m. a 12:00 m.</span><span>Lugar <span class="mark">por confirmar</span></span><span>Cupos <span class="mark">por confirmar</span></span></div>
+<p style="color:#c7dacd">Una mañana en vivo, desde donde estés, para cerrar el año que pasó, soltar lo que pesa y escribir metas que nazcan de quién eres, no de la presión. Incluye cuaderno de trabajo en PDF, la grabación de las charlas durante 7 días (las salas pequeñas no se graban) y un encuentro de seguimiento en grupo el sábado 6 de febrero. <span class="mark">extras sugeridos</span></p>
+<div class="chips2"><span>9:00 a. m. a 12:00 m., hora de Colombia</span><span>En vivo por videollamada</span><span>Cupos <span class="mark">por confirmar</span></span></div>
 <ul class="tl" id="agenda"></ul>
 </div>
 <div class="panel rv d2">
@@ -587,12 +587,12 @@ const vids=[
 {u:'https://www.youtube.com/shorts/NzCGXR7ZM9E',t:'26 de junio de 2026',d:'Video corto del canal.',dur:'Corto',g:'linear-gradient(140deg,#3f6b5b,#16302a)'}];
 $('vids').innerHTML=vids.map((v,i)=>`<a class="vid rv" style="transition-delay:${i*.08}s" href="${v.u}" target="_blank" rel="noopener"><div class="th" style="--g:${v.g}"><span class="pl"></span><span class="dur">${v.dur}</span><h3>${v.t}</h3></div><div class="t"><p>${v.d}</p></div></a>`).join('');
 
-const ag=[["8:45","Bienvenida, café y cuaderno de trabajo"],["9:00","¿Por qué abandonamos las metas? Mi 2026 en una hoja"],["9:45","Identidad antes que metas"],["10:30","Refrigerio"],["10:50","Soltar para avanzar: perdón, duelo y cierre de ciclos"],["11:20","Mi plan con propósito: tres metas, un hábito y una persona de apoyo"],["11:50","Cierre y oración"]];
+const ag=[["8:45","Sala abierta para probar audio y video"],["9:00","Bienvenida y una primera pregunta en el chat"],["9:15","¿Por qué abandonamos las metas? Mi 2026 en una hoja"],["9:50","Salas pequeñas: lo que me enseñó este año"],["10:15","Pausa de 10 minutos para respirar y estirarse"],["10:25","Identidad antes que metas"],["10:55","Soltar para avanzar: perdón, duelo y cierre de ciclos"],["11:25","Mi plan con propósito: tres metas, un hábito y una persona de apoyo"],["11:50","Cierre y oración"]];
 $('agenda').innerHTML=ag.map(a=>`<li><b>${a[0]}</b><span>${a[1]}</span></li>`).join('');
 
 const today=new Date();const ymd=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
 const pre=ymd(today)<=20270110;
-const tiers=[{id:'t1',n:pre?'Preventa, hasta el 10 de enero':'Preventa cerrada',p:60000,off:!pre},{id:'t2',n:'Entrada regular',p:75000},{id:'t3',n:'Pareja o dos amigos',p:130000}];
+const tiers=[{id:'t1',n:pre?'Preventa, hasta el 10 de enero':'Preventa cerrada',p:80000,off:!pre},{id:'t2',n:'Entrada regular',p:95000},{id:'t3',n:'Pareja o dos amigos',p:160000}];
 $('tiers').innerHTML=tiers.map((t,i)=>`<label class="tier"><input type="radio" name="tier" id="${t.id}" value="${t.id}" ${t.off?'disabled':''} ${i===(pre?0:1)?'checked':''}><span>${t.n}</span><b>${cop(t.p)}</b></label>`).join('');
 
 const S={type:'ind',day:null,time:null,done:false};
@@ -625,7 +625,7 @@ $('evform').addEventListener('submit',e=>{e.preventDefault();
 const tier=document.querySelector('input[name=tier]:checked');
 if(!$('ev-name').value.trim()||!/\S+@\S+\.\S+/.test($('ev-mail').value)||!tier){$('evok').innerHTML='<div class="warn">Completa nombre, correo y entrada.</div>';return}
 const t=tiers.find(x=>x.id===tier.value);
-$('evok').innerHTML=`<div class="ok"><b>Así seguiría en el sitio real:</b> se abre el pago de ${cop(t.p)} y llega la confirmación con la dirección del taller.<br><span class="muted">Prototipo: no se cobró ni se reservó nada.</span></div>`});
+$('evok').innerHTML=`<div class="ok"><b>Así seguiría en el sitio real:</b> se abre el pago de ${cop(t.p)} y llega la confirmación con el enlace de la videollamada y el cuaderno de trabajo.<br><span class="muted">Prototipo: no se cobró ni se reservó nada.</span></div>`});
 
 const faq=[
 ["¿Qué es la consejería familiar cristiana?","Es un acompañamiento que integra la fe cristiana con herramientas para entender las emociones y las relaciones. Se trabaja con personas, parejas o familias."],
